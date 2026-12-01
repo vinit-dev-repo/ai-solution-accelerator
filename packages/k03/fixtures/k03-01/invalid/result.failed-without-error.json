@@ -1,0 +1,5 @@
+{
+  "schema": "result",
+  "description": "A failed upsert must carry an error object.",
+  "data": {"status": "failed", "trace_id": "trace-0001"}
+}

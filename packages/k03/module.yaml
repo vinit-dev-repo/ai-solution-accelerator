@@ -1,0 +1,24 @@
+manifest_version: 0.1.0
+module_id: K03
+version: 0.1.0
+provides:
+  knowledge.search: 0.1.0
+requires:
+  authz.policy: "^0.1.0"
+  contracts.core: "^0.1.0"
+  knowledge.embed: "^0.1.0"
+  persistence.sql: "^0.1.0"
+config_schema: config.schema.json
+entrypoint: accel_k03:create
+health: accel_k03:health
+# Providers a solution can select with `provider:`.
+providers:
+  default:
+    capabilities: []
+  memory:
+    entrypoint: accel_k03.memory:create
+    health: accel_k03.memory:health
+    capabilities: []
+events: []
+scopes: []
+license: Proprietary

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "accel-k03"
+version = "0.1.0"
+description = "K03: knowledge.search (B03 walking skeleton)."
+requires-python = ">=3.15"
+dependencies = [
+    "accel-c04",
+    "accel-c06",
+    "accel-contracts",
+    "accel-k02",
+    "pgvector>=0.3",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+# Contract-tier tests must name the backlog task they verify (E02 --require-task-marker).
+addopts = "--require-task-marker"

@@ -1,0 +1,5 @@
+{
+  "schema": "result",
+  "description": "No usable project filter from the policy port: the query fails closed with policy.blocked.",
+  "data": {"status": "failed", "trace_id": "trace-0002", "error": {"code": "policy.blocked", "message": "no usable project filter from the policy port; failing closed", "retryable": false}}
+}

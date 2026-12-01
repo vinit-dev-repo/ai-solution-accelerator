@@ -1,0 +1,5 @@
+{
+  "schema": "result",
+  "description": "A failed query whose error lacks the retryable flag.",
+  "data": {"status": "failed", "trace_id": "trace-0002", "error": {"code": "policy.blocked", "message": "no filter"}}
+}

@@ -1,0 +1,5 @@
+{
+  "schema": "result",
+  "description": "A failed delete whose error has no message; the result schema rejects it.",
+  "data": {"status": "failed", "trace_id": "trace-0003", "error": {"code": "resource.not_found", "retryable": false}}
+}

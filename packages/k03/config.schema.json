@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "K03Config",
+  "description": "Settings of K03. The provider (default = pgvector, memory = in process) is chosen in the solution manifest. embedding_dimension is fixed for an index: the vector column is created with it and every embedding must match it.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "pattern": "^[a-z_][a-z0-9_]{0,62}$",
+      "default": "public",
+      "description": "PostgreSQL schema that holds k03_migrations, k03_index and k03_chunks (default provider only). Integration tests use a unique schema per run."
+    },
+    "embedding_dimension": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16000,
+      "default": 256,
+      "description": "Vector size of this index. Must equal the embedding model's dimension (K02)."
+    }
+  }
+}

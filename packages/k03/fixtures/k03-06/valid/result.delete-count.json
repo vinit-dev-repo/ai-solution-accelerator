@@ -1,0 +1,5 @@
+{
+  "schema": "result",
+  "description": "Delete of a document removes its rows; the result reports how many chunks went.",
+  "data": {"status": "success", "trace_id": "trace-0003", "data": 4}
+}

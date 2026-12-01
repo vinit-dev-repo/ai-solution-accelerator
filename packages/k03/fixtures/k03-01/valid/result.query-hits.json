@@ -1,0 +1,15 @@
+{
+  "schema": "result",
+  "description": "A query result: one ranked hit with its evidence reference.",
+  "data": {
+    "status": "success",
+    "trace_id": "trace-0001",
+    "data": [
+      {
+        "chunk": {"chunk_id": "doc-1:1:p1:0", "document_id": "doc-1", "version": 1, "locator": "p1", "heading": "", "title": "Policy", "text": "Refunds are issued within 30 days.", "content_hash": "sha256:4f2a6c1e8b0d3f57a9c2e1d0b7a6f5e4d3c2b1a0998877665544332211ffeedd"},
+        "score": 0.92,
+        "evidence": {"document_id": "doc-1", "version": 1, "locator": "p1", "chunk_id": "doc-1:1:p1:0", "title": "Policy"}
+      }
+    ]
+  }
+}
