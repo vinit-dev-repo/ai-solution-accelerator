@@ -80,7 +80,7 @@ Every check returns a C01 Result. Findings sit inside a `success` Result.
 | `validation.invalid_input` | `uv.lock` cannot be parsed as TOML or is not valid UTF-8 |
 
 Finding rules inside a successful Result: `literal_secret` (a line matches a secret shape),
-`file_too_large` (a file over `max_file_bytes` is listed and not read, by `scan_secrets` only),
+`file_too_large` (a file over `max_file_bytes` is listed and not read, by `scan_secrets` and `check_synthetic`),
 `missing_version` and `external_source` (in `uv.lock`), and the rules of the E02 scanner
 (`check_synthetic`).
 

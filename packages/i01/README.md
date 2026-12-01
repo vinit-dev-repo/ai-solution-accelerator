@@ -63,7 +63,7 @@ modules:
 
 | Code | When |
 |---|---|
-| `validation.invalid_input` | the method is not GET, HEAD, POST, PUT, PATCH or DELETE; the URL is not valid; the scheme is not http or https, or there is no host; the URL carries a user name or password |
+| `validation.invalid_input` | the method is not GET, HEAD, POST, PUT, PATCH or DELETE; the URL is not valid; the scheme is not http or https, or there is no host; the URL carries a user name or password; the context deadline is not a UTC ISO 8601 timestamp (text that does not parse, or no UTC offset) |
 | `policy.blocked` | the host is not in `allowed_hosts` (checked before any request) |
 | `timeout.deadline_exceeded` | the context deadline has already passed, or a GET, HEAD, PUT or DELETE timed out |
 | `dependency.unavailable` | the host could not be reached (connect error), or a GET, HEAD, PUT or DELETE failed in transport |
