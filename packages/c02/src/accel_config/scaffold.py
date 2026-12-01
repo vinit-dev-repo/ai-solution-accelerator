@@ -23,10 +23,12 @@ BASELINE_MOCK_DIR = "baseline-mock"
 
 
 def _slug(module_id: str) -> str:
+    """Lower-case, underscore-separated form of a module id, used in package and folder names."""
     return re.sub(r"[^a-z0-9]+", "_", module_id.lower()).strip("_")
 
 
 def _check_target(directory: Path) -> None:
+    """Raise ``target_not_empty`` unless the directory is absent or empty, so no file is overwritten."""
     if directory.exists() and (not directory.is_dir() or any(directory.iterdir())):
         raise ConfigError("cannot scaffold", [Problem(
             "target_not_empty", "target exists and is not an empty directory",
@@ -34,6 +36,7 @@ def _check_target(directory: Path) -> None:
 
 
 def _write(directory: Path, files: dict[str, str]) -> list[str]:
+    """Write each file under ``directory`` with LF newlines; return the sorted relative paths."""
     for relative in sorted(files):
         path = directory / relative
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -42,6 +45,7 @@ def _write(directory: Path, files: dict[str, str]) -> list[str]:
 
 
 def _json(data: object) -> str:
+    """JSON text with two-space indent and a final newline."""
     return json.dumps(data, indent=2) + "\n"
 
 
@@ -52,6 +56,7 @@ def module_files(module_id: str, capability: str | None = None) -> dict[str, str
             "invalid_argument", "not a valid module id (letter first, then 1-63 letters, "
             "digits, '_' or '-'), for example K07", key="ID")])
     slug = _slug(module_id)
+    # Without an explicit capability the module gets a placeholder name in its own namespace.
     capability = capability or f"{slug}.example"
     if not is_valid("common#/$defs/CapabilityName", capability):
         raise ConfigError("cannot scaffold", [Problem(
@@ -244,6 +249,8 @@ def scaffold_module(module_id: str, directory: Path | str,
                     capability: str | None = None) -> list[str]:
     """Create a module skeleton in ``directory``; return the relative paths written."""
     directory = Path(directory)
+    # Text is built first, and the target is checked before anything is written, so a bad
+    # argument or a non-empty folder leaves the disk untouched.
     files = module_files(module_id, capability)
     _check_target(directory)
     return _write(directory, files)
@@ -264,6 +271,7 @@ def scaffold_solution(solution_id: str, directory: Path | str,
             "invalid_argument", "not a valid solution id (1-128 letters, digits, '.', '_', "
             "':' or '-')", key="ID")])
     slug = _slug(module_id)
+    # The sample module goes in its own folder. The other two modules are fixed mocks written below.
     files = {f"modules/{slug}/{name}": text for name, text in module_files(module_id).items()}
     files.update({
         "solution.yaml": f"""\

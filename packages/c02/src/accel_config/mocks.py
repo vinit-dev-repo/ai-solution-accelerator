@@ -22,17 +22,21 @@ class ContractsCore:
     version: str = accel_contracts.__version__
 
     def validate(self, schema_name: str, data: Any) -> list[Any]:
+        """Validate ``data`` against a C01 schema; returns the list of issues (empty when valid)."""
         return accel_contracts.validate(schema_name, data)
 
     def schema_names(self) -> list[str]:
+        """Names of the C01 schemas that are available."""
         return accel_contracts.schema_names()
 
 
 def contracts_core(config: Mapping[str, Any], ports: Mapping[str, Any]) -> ContractsCore:
+    """Factory for the ``contracts.core`` provider. ``config`` and ``ports`` are not used."""
     return ContractsCore()
 
 
 def contracts_core_health() -> dict[str, str]:
+    """Health entry: ``ok`` when C01 has schemas, otherwise ``no schemas``."""
     return {"status": "ok" if accel_contracts.schema_names() else "no schemas"}
 
 
@@ -45,8 +49,10 @@ class MockModule:
 
 
 def mock_module(config: Mapping[str, Any], ports: Mapping[str, Any]) -> MockModule:
+    """Generic factory: records the config keys and port names it was given. Stores no values."""
     return MockModule(tuple(sorted(config)), tuple(sorted(ports)))
 
 
 def mock_health(module: MockModule) -> dict[str, str]:
+    """Generic health entry for mock modules: always ``ok``."""
     return {"status": "ok"}

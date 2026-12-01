@@ -28,6 +28,7 @@ class SecretResolver(Protocol):
     """Port: turn a secret reference into its value. Implemented by C05."""
 
     def resolve(self, ref: str) -> str:
+        """Return the plaintext value behind ``ref``. Implementations must not log it."""
         ...
 
 
@@ -47,6 +48,7 @@ class EnvSecretResolver:
     """
 
     def __init__(self, environment: str, env: Mapping[str, str] | None = None) -> None:
+        # Refused at construction, so the fake cannot be wired into production even if resolve() is never called.
         if environment == "production":
             raise ContractError(
                 "policy.blocked",
@@ -55,6 +57,7 @@ class EnvSecretResolver:
         self._env = os.environ if env is None else env
 
     def resolve(self, ref: str) -> str:
+        """Value of ``ref`` from its dev environment variable. An empty variable counts as unset."""
         name = dev_env_var_name(ref)
         value = self._env.get(name)
         if value is None or value == "":
@@ -64,4 +67,5 @@ class EnvSecretResolver:
         return value
 
     def __repr__(self) -> str:
+        # The repr names no environment values, because the environment may hold real secrets.
         return "EnvSecretResolver(dev-only)"

@@ -32,6 +32,8 @@ ENV_FILE = "environment"
 
 @dataclass(frozen=True)
 class EnvOverride:
+    """One override read from an ``ACCEL__`` variable: where it applies and its typed value."""
+
     variable: str
     section: str
     path: tuple[str, ...]
@@ -87,6 +89,8 @@ def read_environment(env: Mapping[str, str], schemas: Mapping[str, Schema],
             path.append(key)
             value_here = value_here.get(key) if isinstance(value_here, Mapping) else None
         else:
+            # The loop did not break, so every segment matched a key of the schema and the value
+            # can be typed against that schema. Type errors name the variable, never its value.
             try:
                 value = coerce(env[variable], schema, root)
             except ValueError as exc:

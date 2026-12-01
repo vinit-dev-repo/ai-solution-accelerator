@@ -67,9 +67,11 @@ class ModuleRegistry:
         self._entries[(module_id, provider)] = (factory, health)
 
     def lookup(self, module_id: str, provider: str) -> tuple[Factory, HealthCheck | None] | None:
+        """``(factory, health)`` registered for the module and provider, or None."""
         return self._entries.get((module_id, provider))
 
     def registered(self) -> list[tuple[str, str]]:
+        """Every registered ``(module_id, provider)`` pair, sorted."""
         return sorted(self._entries)
 
 
@@ -93,6 +95,7 @@ def load_entrypoint(spec: str) -> Any:
 
 
 def _make_importable(directory: Path) -> None:
+    """Add the ``src`` and ``mocks`` folders of a module directory to ``sys.path`` (if present)."""
     for name in IMPORT_DIRS:
         candidate = str((directory / name).resolve())
         if (directory / name).is_dir() and candidate not in sys.path:
@@ -101,6 +104,8 @@ def _make_importable(directory: Path) -> None:
 
 @dataclass(frozen=True)
 class PlannedModule:
+    """One module in the build plan. ``factory``, ``health`` and ``provider`` are empty when disabled."""
+
     module_id: str
     version: str
     enabled: bool
@@ -124,6 +129,7 @@ class AssemblyPlan:
     baseline: tuple[BaselineRequirement, ...] = ()  # what the baseline rule required, and why
 
     def to_dict(self) -> dict[str, Any]:
+        """JSON-ready summary of the plan, as printed by ``accel assemble``."""
         return {
             "solution": {"id": self.config.solution_id, "version": self.config.solution_version},
             "build_order": [m.module_id for m in self.modules],
@@ -161,6 +167,7 @@ def plan_assembly(solution: Path | str, modules: ModulePaths,
     providers = resolution.providers()
     enabled = {module_id: config.module_enabled(module_id) for module_id in resolution.order}
 
+    # A policy entry for an unknown module is an error, not a no-op, so a misspelt id is caught here.
     for module_id in sorted(config.get("policies.modules", {})):
         if module_id not in resolution.modules:
             problems.append(Problem(
@@ -209,6 +216,7 @@ def plan_assembly(solution: Path | str, modules: ModulePaths,
         problems.extend(found)
         planned.append(PlannedModule(provider=spec.name, factory=factory, health=health, **base))
 
+    # Problems are collected across all modules and raised together, so one run reports them all.
     raise_if(problems, f"solution {sol.id} cannot be assembled")
     return AssemblyPlan(resolution, config, lock_from_resolution(resolution), tuple(planned),
                         MappingProxyType(providers), baseline)
@@ -220,6 +228,8 @@ def _resolve_callables(file: str, directory: Path, spec: ProviderSpec, registry:
     registered = registry.lookup(spec.module_id, spec.name)
     if registered is not None:
         return registered[0], registered[1], []
+    # A registered factory needs no import, so the module directory is put on sys.path only when an
+    # entrypoint has to be loaded from the manifest.
     if add_import_paths:
         _make_importable(directory)
     key = "" if spec.name == DEFAULT_PROVIDER else f"providers.{spec.name}."
@@ -257,14 +267,17 @@ class Assembly:
 
     @property
     def plan(self) -> AssemblyPlan:
+        """The checked plan this assembly was built from."""
         return self._plan
 
     @property
     def config(self) -> ConfigSnapshot:
+        """The resolved configuration snapshot, with secrets redacted in its safe views."""
         return self._plan.config
 
     @property
     def lock(self) -> DependencyLock:
+        """The dependency lock computed for this solution."""
         return self._plan.lock
 
     @property
@@ -336,6 +349,7 @@ def _check_health(check: HealthCheck | None, instance: Any) -> dict[str, Any]:
 
 
 def _takes_argument(check: HealthCheck) -> bool:
+    """True when the health callable accepts at least one positional argument."""
     try:
         parameters = inspect.signature(check).parameters.values()
     except (TypeError, ValueError):
@@ -362,8 +376,12 @@ def assemble(solution: Path | str, modules_dir: ModulePaths,
         if not planned.enabled or planned.factory is None:
             logger.info("module %s is disabled; not instantiated", planned.module_id)
             continue
+        # Build order puts every provider of a required capability before its consumer, so the
+        # lookup below cannot miss. The plan has already checked that these providers are enabled.
         ports = {capability: instances[plan.providers[capability]]
                  for capability in planned.requires}
+        # An optional capability is passed only when its provider was built earlier. A missing one
+        # is not an error; the module must cope without it.
         for capability in planned.optional_requires:
             owner = plan.providers.get(capability)
             if owner in instances:
@@ -372,8 +390,11 @@ def assemble(solution: Path | str, modules_dir: ModulePaths,
             instances[planned.module_id] = planned.factory(
                 plan.config.section(planned.module_id), MappingProxyType(ports))
         except ContractError:
+            # A factory that already raised a typed error keeps it, with its code and details.
             raise
         except Exception as exc:
+            # Only the exception type is reported. The message is not copied, because it is not known
+            # to be safe to show; the original exception is still chained for debugging.
             raise ContractError(
                 "internal.error",
                 f"module {planned.module_id} (provider {planned.provider}) failed to start: "

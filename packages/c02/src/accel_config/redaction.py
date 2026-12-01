@@ -42,12 +42,15 @@ def is_secret_key(name: str) -> bool:
 
 
 def has_secret_shape(text: str) -> bool:
+    """True when the text matches a credential shape from the C01 conformance kit."""
     return any(pattern.search(text) for _, pattern in SECRET_VALUE_PATTERNS)
 
 
 def _walk(value: Any, schema: Schema, root: Schema, path: Path, key: str | None,
           annotated: bool, visit: Callable[[Path, Any, bool], Any]) -> Any:
+    """Visit every leaf of ``value``; ``visit`` decides what each leaf becomes."""
     schema = deref(schema, root)
+    # A secret annotation on a schema covers everything below it, so it is carried down the walk.
     annotated = annotated or is_secret_schema(schema)
     if isinstance(value, Mapping):
         return {name: _walk(item, property_schema(schema, root, str(name)), root,
@@ -60,6 +63,7 @@ def _walk(value: Any, schema: Schema, root: Schema, path: Path, key: str | None,
     if value is None or isinstance(value, bool):
         return visit(path, value, False)
     if isinstance(value, str):
+        # An empty string has nothing to hide, so it is never marked sensitive.
         sensitive = (annotated or value.startswith(SECRET_REF_PREFIX) or has_secret_shape(value)
                      or (key is not None and is_secret_key(key)))
         return visit(path, value, sensitive and value != "")

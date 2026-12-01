@@ -39,6 +39,8 @@ DEFAULT_PROVIDER = "default"
 
 @dataclass(frozen=True)
 class ProviderSpec:
+    """One provider of one module, with its entrypoint, health entry and the flags it supports."""
+
     module_id: str
     name: str
     entrypoint: str
@@ -47,6 +49,7 @@ class ProviderSpec:
 
 
 def _flags(raw: Any) -> frozenset[str] | None:
+    """Flag names from a manifest value. Returns None when the value has an unsupported shape."""
     if raw is None:
         return frozenset()
     if isinstance(raw, list) and all(isinstance(item, str) for item in raw):
@@ -73,6 +76,7 @@ def discover_providers(info: ModuleInfo) -> tuple[dict[str, ProviderSpec], list[
             problems.append(Problem("manifest_invalid", "must be a mapping",
                                     file=info.file, key=key))
             continue
+        # A provider that does not name its own entrypoint or health entry uses the module's.
         entrypoint = raw.get("entrypoint", manifest["entrypoint"])
         health = raw.get("health", manifest["health"])
         flags = _flags(raw.get("capabilities"))
@@ -104,6 +108,7 @@ def select_provider(info: ModuleInfo, entry: SolutionEntry | None,
             f"module {info.module_id} has no provider {wanted!r}; "
             f"declared providers: {', '.join(sorted(providers))} ({info.file})",
             file=solution_file, key=f"{where}.provider")]
+    # Fail closed: a provider that lacks a requested flag is refused, never used with the flag ignored.
     missing = sorted(set(entry.capabilities) - spec.capabilities) if entry is not None else []
     if missing:
         return None, [Problem(

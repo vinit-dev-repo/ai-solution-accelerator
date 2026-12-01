@@ -37,6 +37,7 @@ def pointer_to_key(pointer: str) -> str:
 
 
 def path_to_key(path: tuple[str | int, ...]) -> str:
+    """Dotted key for a tuple path, for messages: ``("K01", "retry", 0)`` -> ``K01.retry[0]``."""
     out = ""
     for part in path:
         out += f"[{part}]" if isinstance(part, int) else (f".{part}" if out else str(part))
@@ -64,29 +65,36 @@ class Solution:
 
     @property
     def file(self) -> str:
+        """Path of the manifest file, with forward slashes; used in problem messages."""
         return self.path.as_posix()
 
     @property
     def id(self) -> str:
+        """Solution id from the manifest."""
         return self.data["id"]
 
     @property
     def version(self) -> str:
+        """Solution version from the manifest."""
         return self.data["version"]
 
     @property
     def environment(self) -> str:
+        """Environment name from the manifest (for example ``dev``)."""
         return self.data["environment"]
 
     @property
     def policies(self) -> Mapping[str, Any]:
+        """The ``policies`` block of the manifest."""
         return self.data["policies"]
 
     @property
     def credentials(self) -> Mapping[str, str]:
+        """The ``credentials`` block: name to ``secret://`` reference."""
         return self.data["credentials"]
 
     def entry(self, module_id: str) -> SolutionEntry | None:
+        """The ``modules`` entry for a module id, or None when the solution does not list it."""
         return next((e for e in self.entries if e.module_id == module_id), None)
 
 

@@ -56,22 +56,27 @@ class ModuleInfo:
 
     @property
     def file(self) -> str:
+        """Path of the manifest file, with forward slashes."""
         return self.path.as_posix()
 
     @property
     def directory(self) -> Path:
+        """Folder of the manifest; module-relative paths such as the config schema start here."""
         return self.path.parent
 
     @property
     def provides(self) -> Mapping[str, str]:
+        """Capabilities this module provides, from the manifest."""
         return self.manifest["provides"]
 
     @property
     def requires(self) -> Mapping[str, str]:
+        """Capabilities this module needs from other modules, from the manifest."""
         return self.manifest["requires"]
 
     @property
     def optional_requires(self) -> Mapping[str, str]:
+        """Capabilities this module can use when present; empty when the manifest omits them."""
         return self.manifest.get("optional_requires", {})
 
 
@@ -116,8 +121,10 @@ def resolve_solution(solution: Solution | Path | str, modules: ModulePaths,
                           [_problem(issue) for issue in report.errors])
     infos: dict[str, ModuleInfo] = {}
     for module_id in report.order:
+        # The report names one version per module; the manifest file for that exact version is
+        # looked up in the pool, so the digest is taken from the file that was resolved.
         version = report.lock[module_id]
-        found = next(m for m in pool if m.module_id == module_id and str(m.version) == version)
+        found =next(m for m in pool if m.module_id == module_id and str(m.version) == version)
         manifest = read_document(Path(found.file))
         infos[module_id] = ModuleInfo(module_id, version, manifest, Path(found.file),
                                       manifest_digest(manifest))
@@ -127,6 +134,8 @@ def resolve_solution(solution: Solution | Path | str, modules: ModulePaths,
 
 @dataclass(frozen=True)
 class LockedModule:
+    """One module row of a lock: its version, the digest of its manifest, and its wave."""
+
     module_id: str
     version: str
     manifest_sha256: str
@@ -144,6 +153,7 @@ class DependencyLock:
     lock_version: str = LOCK_VERSION
 
     def module(self, module_id: str) -> LockedModule | None:
+        """The locked row for a module id, or None when the lock does not list it."""
         return next((m for m in self.modules if m.module_id == module_id), None)
 
     def waves(self) -> list[list[str]]:
@@ -153,6 +163,7 @@ class DependencyLock:
                 for wave in range(count)]
 
     def to_dict(self) -> dict[str, Any]:
+        """JSON-ready form of the lock; the same shape ``from_dict`` reads back."""
         return {
             "lock_version": self.lock_version,
             "solution": {"id": self.solution_id, "version": self.solution_version},
@@ -169,10 +180,13 @@ class DependencyLock:
         return json.dumps(self.to_dict(), indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
     def write(self, path: Path | str) -> None:
+        """Write ``to_json`` to a file. Newlines are always LF, so Windows and Linux produce the same bytes."""
         Path(path).write_text(self.to_json(), encoding="utf-8", newline="\n")
 
     @classmethod
     def from_dict(cls, data: Any, file: str | None = None) -> "DependencyLock":
+        """Read a lock from parsed JSON. A missing or malformed member raises ``lock_invalid``."""
+        # Any structural error is reported as one lock_invalid problem, never as a raw traceback.
         try:
             modules = tuple(sorted(
                 (LockedModule(str(module_id), str(entry["version"]),
@@ -188,11 +202,13 @@ class DependencyLock:
 
     @classmethod
     def load(cls, path: Path | str) -> "DependencyLock":
+        """Read a lock file (JSON or YAML) and check it with ``from_dict``."""
         return cls.from_dict(read_document(path), Path(path).as_posix())
 
 
 def lock_from_resolution(resolution: Resolution) -> DependencyLock:
-    modules = tuple(sorted(
+    """Build the lock that describes a resolution: versions, manifest digests, waves and build order."""
+    modules =tuple(sorted(
         (LockedModule(info.module_id, info.version, info.sha256, resolution.waves[info.module_id])
          for info in resolution.modules.values()),
         key=lambda m: m.module_id))

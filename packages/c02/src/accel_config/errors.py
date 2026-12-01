@@ -28,9 +28,11 @@ class Problem:
     key: str | None = None
 
     def where(self) -> str:
+        """``file key`` joined for messages; a missing part is skipped."""
         return " ".join(part for part in (self.file, self.key) if part)
 
     def to_dict(self) -> dict[str, Any]:
+        """JSON-ready dict; fields that are None are left out."""
         data = {"kind": self.kind, "message": self.message, "file": self.file, "key": self.key}
         return {name: value for name, value in data.items() if value is not None}
 
@@ -57,6 +59,7 @@ class ConfigError(ContractError):
         super().__init__(code, text, **extra)
 
     def kinds(self) -> list[str]:
+        """Sorted, distinct problem kinds. The CLI uses them to choose its exit code."""
         return sorted({problem.kind for problem in self.problems})
 
 

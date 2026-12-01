@@ -31,6 +31,8 @@ LLM_GATEWAY = "llm.gateway"
 
 @dataclass(frozen=True)
 class BaselineRule:
+    """One row of the floor: the capability, the module the manual names for it, and an optional condition."""
+
     capability: str
     module: str  # the module the manual names as the provider
     when: str | None = None  # capability whose enabled provider makes the rule apply
@@ -83,6 +85,8 @@ def baseline_requirements(providers: Mapping[str, str], enabled: Mapping[str, bo
         if owner is not None and enabled.get(owner, False):
             required[rule.capability] = (f"required because {rule.when} is present "
                                          f"(provided by {owner})")
+    # setdefault keeps the floor's reason when configuration names a capability the floor already
+    # requires. Configuration can add to the floor only, so nothing above is ever dropped here.
     for capability in configured:
         required.setdefault(capability, CONFIGURED_REASON)
     return tuple(BaselineRequirement(capability, reason)

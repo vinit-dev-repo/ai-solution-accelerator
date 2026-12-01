@@ -22,8 +22,10 @@ def data_dir() -> Path:
 
 
 def own_config_schema_path() -> Path:
+    """Path of C02's own config schema, inside ``data_dir()``."""
     return data_dir() / "config.schema.json"
 
 
 def policies_schema_path() -> Path:
+    """Path of the policies schema, inside ``data_dir()``."""
     return data_dir() / "policies.schema.json"

@@ -57,10 +57,12 @@ class Origin:
     source: str
 
     def to_dict(self) -> dict[str, str]:
+        """``{"layer": ..., "source": ...}`` for JSON output."""
         return {"layer": self.layer, "source": self.source}
 
 
 def _freeze(value: Any) -> Any:
+    """Read-only copy: mappings become ``MappingProxyType`` and lists become tuples."""
     if isinstance(value, Mapping):
         return MappingProxyType({key: _freeze(item) for key, item in value.items()})
     if isinstance(value, (list, tuple)):
@@ -69,6 +71,7 @@ def _freeze(value: Any) -> Any:
 
 
 def _thaw(value: Any) -> Any:
+    """Mutable copy of a frozen value, for building plain dicts and lists."""
     if isinstance(value, Mapping):
         return {key: _thaw(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
@@ -126,6 +129,7 @@ class ConfigSnapshot:
         return None
 
     def provenance_map(self) -> dict[str, dict[str, str]]:
+        """Every recorded key with its origin, sorted by key, for JSON output."""
         return {key: origin.to_dict() for key, origin in sorted(self._provenance.items())}
 
     def module_enabled(self, module_id: str) -> bool:
@@ -139,6 +143,7 @@ class ConfigSnapshot:
 
     @property
     def baseline_capabilities(self) -> tuple[str, ...]:
+        """Capabilities the configuration adds to the baseline floor (``C02.baseline_capabilities``)."""
         return tuple(self.sections[OWN_SECTION].get("baseline_capabilities", ()))
 
     def to_dict(self) -> dict[str, Any]:
@@ -238,11 +243,16 @@ class Config:
     @staticmethod
     def from_resolution(resolution: Resolution, *, config_file: Path | str | None = None,
                         env: Mapping[str, str] | None = None) -> ConfigSnapshot:
+        """Build the snapshot from an already resolved solution (same rules as ``resolve``).
+
+        Problems are collected through all five steps and raised together as one ``ConfigError``.
+        """
         env = os.environ if env is None else env
         solution = resolution.solution
         problems: list[Problem] = []
 
-        # 1. One schema per section.
+        # 1. One schema per section. Module sections are built first; C02 and policies use the
+        # schemas shipped with C02 unless the manifest of C02 names its own.
         schemas: dict[str, Schema] = {}
         schema_files: dict[str, str] = {}
         for module_id, info in resolution.modules.items():
@@ -330,8 +340,11 @@ class Config:
 
         # 5. Validate every section; collect everything.
         for name, schema in schemas.items():
+            # Reserved sections come from the manifest, so their problems point there.
             fallback = solution.file if name in RESERVED_SECTIONS else (
                 config_name or schema_files[name])
+            # A plaintext credential is reported once, as a secret problem. Schema errors on the same
+            # path are skipped below so the same mistake is not listed twice.
             secret_paths = set(find_plaintext_secrets(values[name], schema))
             for path in sorted(secret_paths, key=str):
                 file = _source(provenance, (name, *map(str, path)), fallback)
@@ -353,6 +366,8 @@ class Config:
                     file = _source(provenance, (name, *map(str, path)), fallback)
                     problems.append(Problem("config_invalid", message, file=file, key=key))
 
+        # Limits come from the policies section. They are read only when every section is already
+        # valid, so their errors are not mixed in with unrelated problems.
         limits: Limits | None = None
         if not problems:
             try:
@@ -378,6 +393,7 @@ class Config:
         )
         logger.info("configuration resolved: solution=%s environment=%s sections=%d",
                     snapshot.solution_id, snapshot.environment, len(snapshot.sections))
+        # repr() is redacted, so this debug line never writes a secret value to the log.
         logger.debug("resolved configuration: %r", snapshot)
         return snapshot
 

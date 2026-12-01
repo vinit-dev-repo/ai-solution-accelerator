@@ -21,7 +21,8 @@ class Limits(Mapping[str, int]):
     """Read-only mapping of limit name to value, with ``enforce``."""
 
     def __init__(self, values: Mapping[str, int]) -> None:
-        problems = [Problem("limit_invalid", "a limit must be a non-negative integer",
+        # Checked here as well as by the policies schema, because a Limits can be built from any dict.
+        problems =[Problem("limit_invalid", "a limit must be a non-negative integer",
                             key=f"policies.{name}")
                     for name, value in values.items()
                     if isinstance(value, bool) or not isinstance(value, int) or value < 0]
@@ -31,6 +32,7 @@ class Limits(Mapping[str, int]):
 
     @classmethod
     def from_policies(cls, policies: Mapping[str, Any]) -> "Limits":
+        """Limits from every ``max_`` entry of a policies mapping; other entries are ignored."""
         return cls({name: value for name, value in policies.items()
                     if name.startswith(LIMIT_PREFIX)})
 

@@ -43,7 +43,8 @@ def deref(schema: Any, root: Schema) -> Schema:
 
 
 def schema_types(schema: Schema) -> tuple[str, ...]:
-    declared = schema.get("type")
+    """Declared JSON types of a schema. A ``SecretRef`` counts as a string; an enum reports ``enum``."""
+    declared =schema.get("type")
     if isinstance(declared, str):
         return (declared,)
     if isinstance(declared, list):
@@ -99,7 +100,8 @@ def property_schema(schema: Schema, root: Schema, key: str) -> Schema:
 
 
 def items_schema(schema: Schema, root: Schema) -> Schema:
-    items = deref(schema, root).get("items")
+    """Schema of the items of an array schema; empty when the schema does not declare one."""
+    items =deref(schema, root).get("items")
     return deref(items, root) if isinstance(items, Mapping) else {}
 
 
@@ -222,6 +224,7 @@ def validate_section(schema: Schema, data: Any) -> list[tuple[tuple[str | int, .
     """
     validator = Draft202012Validator(dict(schema), registry=contracts_registry())
     found: list[tuple[tuple[str | int, ...], str, str]] = []
+    # Sorted and de-duplicated, so the same input always gives the same messages in the same order.
     for error in validator.iter_errors(data):
         path = tuple(error.absolute_path)
         if error.validator == "required" and isinstance(error.instance, Mapping):
