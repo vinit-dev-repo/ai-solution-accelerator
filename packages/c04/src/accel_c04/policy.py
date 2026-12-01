@@ -25,6 +25,7 @@ from .ports import PolicyDecision, ResourceRef, ScopeFilter
 
 
 def _trace(ctx: object) -> str:
+    """Trace id to echo in the result. A malformed context may carry a bad one, so a fixed value is used then."""
     if isinstance(ctx, Mapping) and is_valid_id(ctx.get("trace_id")):
         return str(ctx["trace_id"])
     return "c04-untraced"
@@ -58,7 +59,14 @@ class Authorizer:
         self._resource_types = frozenset(rule.resource_type for rule in rules)
 
     def authorize(self, ctx: ExecutionContext, action: str, resource: ResourceRef) -> Result:
+        """Decide whether ``ctx`` may perform ``action`` on ``resource``. Follows the order in the module docstring.
+
+        Returns ``success`` with a ``PolicyDecision``, or ``failed`` with the error code of the first rule that
+        denies. Never raises for a denial.
+        """
         trace = _trace(ctx)
+        # Every denial is raised as a ContractError inside this try and returned as a failed Result.
+        # Other exceptions are not caught here.
         try:
             context = _context(ctx)
             rule = self._rules.get(action) if isinstance(action, str) else None
@@ -84,6 +92,8 @@ class Authorizer:
             return {"status": "failed", "trace_id": trace, "error": exc.error}  # type: ignore[return-value]
 
     def scope_filter(self, ctx: ExecutionContext, resource_type: str) -> ScopeFilter:
+        """Project filter for a search or listing. Raises ``ContractError`` instead of returning a failed Result."""
+        # Unlike authorize, this raises: the port requires callers to fail closed when it cannot filter.
         context = _context(ctx)
         if resource_type not in self._resource_types:
             raise ContractError("validation.invalid_input", "resource type is not in the permission matrix")

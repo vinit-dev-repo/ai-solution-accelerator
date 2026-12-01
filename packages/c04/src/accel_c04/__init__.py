@@ -20,4 +20,5 @@ def create(config: Mapping[str, Any], ports: Mapping[str, Any]) -> Authorizer:
 
 
 def health(policy: Authorizer) -> dict[str, str]:
+    """Health entry: always ``ok``. The default provider has no storage or network to check."""
     return {"status": "ok"}

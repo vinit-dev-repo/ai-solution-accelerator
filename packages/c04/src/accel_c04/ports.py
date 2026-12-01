@@ -13,16 +13,22 @@ from accel_contracts.types import ExecutionContext, Result
 
 
 class ResourceRef(TypedDict):
+    """The resource a request is about. ``project_id`` must match the caller's project; ``id`` is optional."""
+
     type: Required[str]
     project_id: Required[str]
     id: NotRequired[str]
 
 
 class ScopeFilter(TypedDict):
+    """Filter a search or listing must apply. Its only field is the caller's project."""
+
     project_id: str  # the only field in the skeleton
 
 
 class PolicyDecision(TypedDict):
+    """Data of a ``success`` result from ``authorize``: what was allowed, and for which project and scope."""
+
     allowed: bool
     action: str
     resource_type: str
@@ -32,6 +38,8 @@ class PolicyDecision(TypedDict):
 
 @runtime_checkable
 class Policy(Protocol):
+    """The authorization port. Implemented by the ``default`` provider in ``policy.Authorizer``."""
+
     def authorize(self, ctx: ExecutionContext, action: str, resource: ResourceRef) -> Result:
         """``success`` with a PolicyDecision when allowed; otherwise ``failed`` (auth.forbidden or
         auth.unauthenticated, or validation.invalid_input for a malformed resource)."""

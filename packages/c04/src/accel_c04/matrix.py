@@ -15,6 +15,8 @@ from accel_contracts import ContractError, validate
 
 @dataclass(frozen=True)
 class Rule:
+    """One row of the matrix: the action, the resource type it applies to, and the scope it needs."""
+
     action: str
     resource_type: str
     scope: str
