@@ -110,8 +110,11 @@ Storage and job-queue failures are passed through with their own codes.
   removes the stored source from C07 and the parsed version, then calls `on_deleted(version=None)`
   before returning. Deleting again is idempotent. If the tombstone cannot be saved, nothing has been
   removed and the document is unchanged (`ready`). If the source cannot be removed after the
-  tombstone, the document stays deleted and the result is `uncertain` with the reason; the stored
-  file may need cleanup, and the record never goes back to `ready` for a missing source.
+  tombstone, the document stays deleted and the result is `uncertain` with the reason. The file is
+  listed on the record (`pending_source_removals`) and the removal is tried again on the next delete
+  or upload of that document, until C07 confirms it is gone. A second delete then returns `success`.
+  The record never goes back to `ready` for a missing source. There is no background retry yet: that
+  needs a job queue with retries, and C08 is a stub.
 - **Locators** (`parsing.py`): text paragraphs are `p<n>`; in Markdown and HTML, text before the
   first heading is `p<n>`, level-1 headings are `s<a>` and deeper headings `s<a>.<b>`. Locators
   depend only on structure, so appending content does not renumber earlier sections.
