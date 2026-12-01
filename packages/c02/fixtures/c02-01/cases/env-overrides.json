@@ -1,0 +1,288 @@
+{
+  "description": "Environment override syntax ACCEL__<SECTION>__<KEY>[__<SUBKEY>]. Each case sets one variable for section K01 (schema below) and states either the override it produces or the problem kind it is reported with.",
+  "section": "K01",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "endpoint"
+    ],
+    "properties": {
+      "endpoint": {
+        "type": "string",
+        "minLength": 1
+      },
+      "batch_size": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "default": 50
+      },
+      "ratio": {
+        "type": "number",
+        "default": 0.5
+      },
+      "verbose": {
+        "type": "boolean",
+        "default": false
+      },
+      "mode": {
+        "enum": [
+          "fast",
+          "exact"
+        ],
+        "default": "fast"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "default": []
+      },
+      "sizes": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "retry": {
+        "type": "object",
+        "properties": {
+          "max-delay": {
+            "type": "integer",
+            "default": 30
+          },
+          "jitter": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "labels": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "api_key": {
+        "$ref": "#/$defs/Secret"
+      },
+      "signing": {
+        "type": "string",
+        "x-secret": true
+      },
+      "untyped": {
+        "description": "No type: cannot be set from the environment."
+      }
+    },
+    "$defs": {
+      "Secret": {
+        "$ref": "https://accelerator.example/contracts/v0/common.schema.json#/$defs/SecretRef"
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "string",
+      "variable": "ACCEL__K01__ENDPOINT",
+      "text": "https://example.test/x",
+      "path": [
+        "endpoint"
+      ],
+      "value": "https://example.test/x"
+    },
+    {
+      "name": "integer",
+      "variable": "ACCEL__K01__BATCH_SIZE",
+      "text": "200",
+      "path": [
+        "batch_size"
+      ],
+      "value": 200
+    },
+    {
+      "name": "number",
+      "variable": "ACCEL__K01__RATIO",
+      "text": "0.25",
+      "path": [
+        "ratio"
+      ],
+      "value": 0.25
+    },
+    {
+      "name": "boolean true",
+      "variable": "ACCEL__K01__VERBOSE",
+      "text": "TRUE",
+      "path": [
+        "verbose"
+      ],
+      "value": true
+    },
+    {
+      "name": "boolean off",
+      "variable": "ACCEL__K01__VERBOSE",
+      "text": "off",
+      "path": [
+        "verbose"
+      ],
+      "value": false
+    },
+    {
+      "name": "enum",
+      "variable": "ACCEL__K01__MODE",
+      "text": "exact",
+      "path": [
+        "mode"
+      ],
+      "value": "exact"
+    },
+    {
+      "name": "array as JSON",
+      "variable": "ACCEL__K01__TAGS",
+      "text": "[\"a\", \"b\"]",
+      "path": [
+        "tags"
+      ],
+      "value": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "array as comma list",
+      "variable": "ACCEL__K01__TAGS",
+      "text": "a, b,c",
+      "path": [
+        "tags"
+      ],
+      "value": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "name": "typed comma list",
+      "variable": "ACCEL__K01__SIZES",
+      "text": "1,2,3",
+      "path": [
+        "sizes"
+      ],
+      "value": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "nested key; '-' in a property name matches '_'",
+      "variable": "ACCEL__K01__RETRY__MAX_DELAY",
+      "text": "5",
+      "path": [
+        "retry",
+        "max-delay"
+      ],
+      "value": 5
+    },
+    {
+      "name": "object as JSON",
+      "variable": "ACCEL__K01__RETRY",
+      "text": "{\"jitter\": false}",
+      "path": [
+        "retry"
+      ],
+      "value": {
+        "jitter": false
+      }
+    },
+    {
+      "name": "free key is lower-cased",
+      "variable": "ACCEL__K01__LABELS__TEAM",
+      "text": "blue",
+      "path": [
+        "labels",
+        "team"
+      ],
+      "value": "blue"
+    },
+    {
+      "name": "section and key are case-insensitive",
+      "variable": "accel__k01__Batch_Size",
+      "text": "7",
+      "path": [
+        "batch_size"
+      ],
+      "value": 7
+    },
+    {
+      "name": "secret reference",
+      "variable": "ACCEL__K01__API_KEY",
+      "text": "secret://support-demo/k01",
+      "path": [
+        "api_key"
+      ],
+      "value": "secret://support-demo/k01"
+    },
+    {
+      "name": "wrong type for integer",
+      "variable": "ACCEL__K01__BATCH_SIZE",
+      "text": "many",
+      "problem": "env_type_error"
+    },
+    {
+      "name": "wrong type for boolean",
+      "variable": "ACCEL__K01__VERBOSE",
+      "text": "maybe",
+      "problem": "env_type_error"
+    },
+    {
+      "name": "not an allowed value",
+      "variable": "ACCEL__K01__MODE",
+      "text": "slow",
+      "problem": "env_type_error"
+    },
+    {
+      "name": "malformed JSON object",
+      "variable": "ACCEL__K01__RETRY",
+      "text": "{jitter",
+      "problem": "env_type_error"
+    },
+    {
+      "name": "setting without a type",
+      "variable": "ACCEL__K01__UNTYPED",
+      "text": "x",
+      "problem": "env_type_error"
+    },
+    {
+      "name": "unknown key",
+      "variable": "ACCEL__K01__BATCHSIZE",
+      "text": "5",
+      "problem": "env_unknown_variable"
+    },
+    {
+      "name": "unknown nested key",
+      "variable": "ACCEL__K01__RETRY__NOPE",
+      "text": "5",
+      "problem": "env_unknown_variable"
+    },
+    {
+      "name": "key below a scalar",
+      "variable": "ACCEL__K01__BATCH_SIZE__X",
+      "text": "5",
+      "problem": "env_unknown_variable"
+    },
+    {
+      "name": "unknown section",
+      "variable": "ACCEL__K99__ENDPOINT",
+      "text": "x",
+      "problem": "env_unknown_variable"
+    },
+    {
+      "name": "section without key",
+      "variable": "ACCEL__K01",
+      "text": "x",
+      "problem": "env_unknown_variable"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "build_order": [
+    "C01",
+    "C06",
+    "K01",
+    "A01"
+  ],
+  "lock_version": "0.1.0",
+  "modules": {
+    "A01": {
+      "manifest_sha256": "06ccaa3f526286b99e52ef720a40509708786afde685eb93fa86687c4425d63b",
+      "version": "0.1.0",
+      "wave": 3
+    },
+    "C01": {
+      "manifest_sha256": "e61ce478cc75232d2c56e4cb2601d0c7468c1de3da8e5e59fc56ebb2a9229fc4",
+      "version": "0.1.0",
+      "wave": 0
+    },
+    "C06": {
+      "manifest_sha256": "679ab7536f437645a0363be0a10a99c99b66339195ceca54805602071afcc9f7",
+      "version": "0.1.0",
+      "wave": 1
+    },
+    "K01": {
+      "manifest_sha256": "6fb60a6ba6f595be1be8c271e796d22ff8a13071ac97ab6ac582acee5ee39f18",
+      "version": "0.1.0",
+      "wave": 2
+    }
+  },
+  "solution": {
+    "id": "support-demo",
+    "version": "0.1.0"
+  },
+  "waves": [
+    [
+      "C01"
+    ],
+    [
+      "C06"
+    ],
+    [
+      "K01"
+    ],
+    [
+      "A01"
+    ]
+  ]
+}

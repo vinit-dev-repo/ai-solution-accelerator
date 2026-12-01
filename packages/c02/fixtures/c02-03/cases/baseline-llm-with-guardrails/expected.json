@@ -1,0 +1,13 @@
+{
+  "description": "llm.gateway is provided (A01) and ai.guardrails is provided by A07: passes.",
+  "ok": true,
+  "baseline": [
+    "contracts.core",
+    "identity.authn",
+    "authz.policy",
+    "audit.sink",
+    "telemetry.core",
+    "governance.devsecops",
+    "ai.guardrails"
+  ]
+}

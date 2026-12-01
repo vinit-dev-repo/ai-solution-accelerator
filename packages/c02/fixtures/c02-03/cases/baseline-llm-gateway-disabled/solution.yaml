@@ -1,0 +1,23 @@
+id: baseline-demo
+version: 0.1.0
+modules:
+- id: C01
+  version: 0.1.0
+- id: C03
+  version: 0.1.0
+- id: C04
+  version: 0.1.0
+- id: C09
+  version: 0.1.0
+- id: E01
+  version: 0.1.0
+- id: E05
+  version: 0.1.0
+- id: A01
+  version: 0.1.0
+policies:
+  modules:
+    A01:
+      enabled: false
+credentials: {}
+environment: development

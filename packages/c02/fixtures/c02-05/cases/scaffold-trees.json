@@ -1,0 +1,47 @@
+{
+  "description": "Files written by 'accel scaffold module K07 <dir>' and by 'accel scaffold solution demo <dir>' (sample module S01, mock of contracts.core in modules/c01-mock, mock of the other baseline capabilities in modules/baseline-mock).",
+  "module": {
+    "id": "K07",
+    "files": [
+      "CHANGELOG.md",
+      "README.md",
+      "config.schema.json",
+      "fixtures/k07-01/invalid/result.failed-without-error.json",
+      "fixtures/k07-01/valid/result.echo-success.json",
+      "mocks/accel_k07_mocks/__init__.py",
+      "module.yaml",
+      "pyproject.toml",
+      "src/accel_k07/__init__.py",
+      "tests/contract/test_contract_conformance.py",
+      "tests/integration/test_factory.py",
+      "tests/security/test_no_literal_secrets.py",
+      "tests/unit/test_mock_provider.py"
+    ]
+  },
+  "solution": {
+    "id": "demo",
+    "files_outside_sample_module": [
+      "README.md",
+      "config.yaml",
+      "modules/baseline-mock/config.schema.json",
+      "modules/baseline-mock/module.yaml",
+      "modules/c01-mock/config.schema.json",
+      "modules/c01-mock/module.yaml",
+      "solution.yaml"
+    ],
+    "sample_module_dir": "modules/s01",
+    "build_order": [
+      "C01",
+      "MOCK01",
+      "S01"
+    ],
+    "baseline": [
+      "contracts.core",
+      "identity.authn",
+      "authz.policy",
+      "audit.sink",
+      "telemetry.core",
+      "governance.devsecops"
+    ]
+  }
+}

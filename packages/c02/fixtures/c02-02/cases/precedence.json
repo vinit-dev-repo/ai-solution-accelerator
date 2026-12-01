@@ -1,0 +1,123 @@
+{
+  "description": "defaults < project file < environment. 'schema' is the config schema of module K01 (defaults layer), 'file' its section in the project config file, 'policies' the policies of the solution manifest, 'environment' the variables. 'expected' gives every resolved value and the layer it came from.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "a_default_only": {
+        "type": "string",
+        "default": "from-default"
+      },
+      "b_file_over_default": {
+        "type": "string",
+        "default": "from-default"
+      },
+      "c_env_over_file": {
+        "type": "string",
+        "default": "from-default"
+      },
+      "d_env_over_default": {
+        "type": "integer",
+        "default": 1
+      },
+      "e_file_only": {
+        "type": "string"
+      },
+      "list": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "default": [
+          "d1",
+          "d2"
+        ]
+      },
+      "nested": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "default": 1
+          },
+          "y": {
+            "type": "integer",
+            "default": 2
+          },
+          "z": {
+            "type": "integer",
+            "default": 3
+          }
+        }
+      }
+    }
+  },
+  "file": {
+    "b_file_over_default": "from-file",
+    "c_env_over_file": "from-file",
+    "e_file_only": "from-file",
+    "list": [
+      "f1"
+    ],
+    "nested": {
+      "y": 20,
+      "z": 30
+    }
+  },
+  "policies": {
+    "max_agent_steps": 10
+  },
+  "environment": {
+    "ACCEL__K01__C_ENV_OVER_FILE": "from-env",
+    "ACCEL__K01__D_ENV_OVER_DEFAULT": "3",
+    "ACCEL__K01__NESTED__Z": "300",
+    "ACCEL__POLICIES__MAX_ATTEMPTS": "5"
+  },
+  "expected": {
+    "K01.a_default_only": {
+      "value": "from-default",
+      "layer": "default"
+    },
+    "K01.b_file_over_default": {
+      "value": "from-file",
+      "layer": "file"
+    },
+    "K01.c_env_over_file": {
+      "value": "from-env",
+      "layer": "environment"
+    },
+    "K01.d_env_over_default": {
+      "value": 3,
+      "layer": "environment"
+    },
+    "K01.e_file_only": {
+      "value": "from-file",
+      "layer": "file"
+    },
+    "K01.list": {
+      "value": [
+        "f1"
+      ],
+      "layer": "file"
+    },
+    "K01.nested.x": {
+      "value": 1,
+      "layer": "default"
+    },
+    "K01.nested.y": {
+      "value": 20,
+      "layer": "file"
+    },
+    "K01.nested.z": {
+      "value": 300,
+      "layer": "environment"
+    },
+    "policies.max_agent_steps": {
+      "value": 10,
+      "layer": "file"
+    },
+    "policies.max_attempts": {
+      "value": 5,
+      "layer": "environment"
+    }
+  }
+}

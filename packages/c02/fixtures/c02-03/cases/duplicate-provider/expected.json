@@ -1,0 +1,7 @@
+{
+  "description": "Two listed modules provide the same capability.",
+  "ok": false,
+  "error_kinds": [
+    "duplicate_provider"
+  ]
+}

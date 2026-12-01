@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "C02Config",
+  "description": "Settings of the composition module itself. Section name: C02.",
+  "x-schema-version": "0.1.0",
+  "type": "object",
+  "properties": {
+    "baseline_capabilities": {
+      "description": "Extra capabilities every solution must have an enabled provider for, on top of the baseline floor that C02 enforces in code: contracts.core, identity.authn, authz.policy, audit.sink, telemetry.core, governance.devsecops, and ai.guardrails when llm.gateway is present. This list only adds. It cannot remove a floor capability, and no default, project file or environment variable can. Assembly fails if an added capability has no enabled provider.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+      },
+      "uniqueItems": true,
+      "default": []
+    }
+  }
+}

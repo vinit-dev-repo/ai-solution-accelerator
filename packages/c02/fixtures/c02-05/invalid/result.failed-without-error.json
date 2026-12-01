@@ -1,0 +1,8 @@
+{
+  "schema": "result",
+  "description": "The invalid fixture every scaffolded module starts with.",
+  "data": {
+    "status": "failed",
+    "trace_id": "trace-0001"
+  }
+}

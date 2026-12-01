@@ -1,0 +1,27 @@
+{
+  "description": "C06 is not listed but K01 needs it: it is resolved into the lock. Z99 is in the pool but not needed. expected.lock.json is the exact lock text.",
+  "ok": true,
+  "build_order": [
+    "C01",
+    "C06",
+    "K01",
+    "A01"
+  ],
+  "waves": [
+    [
+      "C01"
+    ],
+    [
+      "C06"
+    ],
+    [
+      "K01"
+    ],
+    [
+      "A01"
+    ]
+  ],
+  "warning_kinds": [
+    "unlisted_dependency"
+  ]
+}

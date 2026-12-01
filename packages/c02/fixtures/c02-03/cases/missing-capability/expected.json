@@ -1,0 +1,7 @@
+{
+  "description": "Nothing provides storage.blob.",
+  "ok": false,
+  "error_kinds": [
+    "missing_capability"
+  ]
+}

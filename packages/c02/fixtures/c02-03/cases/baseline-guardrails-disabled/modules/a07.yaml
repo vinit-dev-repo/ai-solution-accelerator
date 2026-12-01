@@ -1,0 +1,11 @@
+manifest_version: 0.1.0
+module_id: A07
+version: 0.1.0
+provides:
+  ai.guardrails: 0.1.0
+requires:
+  contracts.core: "^0.1.0"
+config_schema: ../config.schema.json
+entrypoint: accel_config.mocks:mock_module
+health: accel_config.mocks:mock_health
+license: Proprietary

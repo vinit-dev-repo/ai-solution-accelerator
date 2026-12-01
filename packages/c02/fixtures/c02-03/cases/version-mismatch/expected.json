@@ -1,0 +1,7 @@
+{
+  "description": "The solution pins K01 0.2.0 but only 0.1.0 exists.",
+  "ok": false,
+  "error_kinds": [
+    "version_mismatch"
+  ]
+}

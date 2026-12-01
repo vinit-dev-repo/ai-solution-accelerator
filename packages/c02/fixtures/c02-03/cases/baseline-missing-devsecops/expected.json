@@ -1,0 +1,10 @@
+{
+  "description": "E05 (governance.devsecops) is absent: assembly fails and names the capability.",
+  "ok": false,
+  "error_kinds": [
+    "baseline_missing"
+  ],
+  "messages": [
+    "governance.devsecops"
+  ]
+}

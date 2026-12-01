@@ -1,0 +1,11 @@
+{
+  "schema": "result",
+  "description": "What the mock provider of a scaffolded module returns from echo.",
+  "data": {
+    "status": "success",
+    "trace_id": "trace-0001",
+    "data": {
+      "text": "mock ping"
+    }
+  }
+}

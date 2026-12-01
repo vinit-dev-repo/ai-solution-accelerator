@@ -1,0 +1,11 @@
+{
+  "description": "An enabled module provides llm.gateway (A01) and no ai.guardrails provider is present: fails, saying why.",
+  "ok": false,
+  "error_kinds": [
+    "baseline_missing"
+  ],
+  "messages": [
+    "ai.guardrails",
+    "llm.gateway"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SolutionPolicies",
+  "description": "Typed view of the policies object of a solution manifest, owned by C02. Open object: other modules may add their own policy keys, but only keys declared here can be overridden from the environment.",
+  "x-schema-version": "0.1.0",
+  "type": "object",
+  "properties": {
+    "max_agent_steps": {
+      "description": "Runtime limit: steps one agent run may take.",
+      "type": "integer",
+      "minimum": 0,
+      "default": 20
+    },
+    "max_attempts": {
+      "description": "Runtime limit: attempts for one retryable operation.",
+      "type": "integer",
+      "minimum": 1,
+      "default": 3
+    },
+    "modules": {
+      "description": "Module enablement, keyed by module id.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      }
+    },
+    "feature_flags": {
+      "description": "Feature flags read at start, keyed by flag name.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "require_sensitive_write_approval": {
+      "type": "boolean"
+    }
+  },
+  "patternProperties": {
+    "^max_[a-z0-9_]+$": {
+      "description": "Any other runtime limit.",
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

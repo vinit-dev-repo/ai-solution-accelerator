@@ -1,0 +1,27 @@
+{
+  "schema": "solution-manifest",
+  "description": "A module entry that selects a provider and names the capability flags it needs.",
+  "data": {
+    "id": "support-demo",
+    "version": "0.1.0",
+    "modules": [
+      {
+        "id": "C01",
+        "version": "0.1.0"
+      },
+      {
+        "id": "K01",
+        "version": "0.1.0",
+        "provider": "mock",
+        "capabilities": [
+          "ingest"
+        ]
+      }
+    ],
+    "policies": {},
+    "credentials": {
+      "llm": "secret://support-demo/llm"
+    },
+    "environment": "development"
+  }
+}

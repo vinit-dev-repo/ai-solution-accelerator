@@ -1,0 +1,11 @@
+manifest_version: 0.1.0
+module_id: C03
+version: 0.1.0
+provides:
+  identity.authn: 0.1.0
+requires:
+  contracts.core: "^0.1.0"
+config_schema: ../config.schema.json
+entrypoint: accel_config.mocks:mock_module
+health: accel_config.mocks:mock_health
+license: Proprietary

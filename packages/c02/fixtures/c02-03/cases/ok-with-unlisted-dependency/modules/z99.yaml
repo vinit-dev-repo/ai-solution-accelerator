@@ -1,0 +1,10 @@
+manifest_version: 0.1.0
+module_id: Z99
+version: 0.1.0
+provides:
+  unused.thing: 0.1.0
+requires: {}
+config_schema: config.schema.json
+entrypoint: c02_testmods:create
+health: c02_testmods:health
+license: Proprietary

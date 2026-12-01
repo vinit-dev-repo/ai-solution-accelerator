@@ -1,0 +1,16 @@
+{
+  "manifest_version": "0.1.0",
+  "module_id": "A01",
+  "version": "0.1.0",
+  "provides": {
+    "llm.gateway": "0.1.0"
+  },
+  "requires": {
+    "contracts.core": "^0.1.0",
+    "knowledge.ingest": "~0.1.0"
+  },
+  "config_schema": "config.schema.json",
+  "entrypoint": "c02_testmods:create",
+  "health": "c02_testmods:health",
+  "license": "Proprietary"
+}

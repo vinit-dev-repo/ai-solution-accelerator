@@ -1,0 +1,11 @@
+{
+  "description": "llm.gateway is enabled and A07 provides ai.guardrails, but A07 is disabled: fails with the disabled provider named.",
+  "ok": false,
+  "error_kinds": [
+    "baseline_missing"
+  ],
+  "messages": [
+    "ai.guardrails",
+    "disabled"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "module-manifest",
+  "description": "A manifest declaring providers and their capability flags (an extension the open schema allows).",
+  "data": {
+    "manifest_version": "0.1.0",
+    "module_id": "K01",
+    "version": "0.1.0",
+    "provides": {
+      "knowledge.ingest": "0.1.0"
+    },
+    "requires": {
+      "contracts.core": "^0.1.0"
+    },
+    "config_schema": "config.schema.json",
+    "entrypoint": "c02_testmods:create",
+    "health": "c02_testmods:health",
+    "license": "Proprietary",
+    "providers": {
+      "default": {
+        "capabilities": [
+          "ingest",
+          "ocr",
+          "streaming"
+        ]
+      },
+      "mock": {
+        "entrypoint": "c02_testmods:create_mock",
+        "capabilities": {
+          "ingest": true,
+          "ocr": false
+        }
+      },
+      "bare": {
+        "entrypoint": "c02_testmods:create_mock"
+      }
+    }
+  }
+}

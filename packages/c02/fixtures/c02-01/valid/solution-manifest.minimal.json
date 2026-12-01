@@ -1,0 +1,21 @@
+{
+  "schema": "solution-manifest",
+  "description": "Smallest solution C02 accepts: pinned modules, empty policies and credentials.",
+  "data": {
+    "id": "support-demo",
+    "version": "0.1.0",
+    "modules": [
+      {
+        "id": "C01",
+        "version": "0.1.0"
+      },
+      {
+        "id": "K01",
+        "version": "0.1.0"
+      }
+    ],
+    "policies": {},
+    "credentials": {},
+    "environment": "development"
+  }
+}

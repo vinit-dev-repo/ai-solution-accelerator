@@ -1,0 +1,7 @@
+{
+  "description": "K01 -> K02 -> K03 -> K01.",
+  "ok": false,
+  "error_kinds": [
+    "dependency_cycle"
+  ]
+}

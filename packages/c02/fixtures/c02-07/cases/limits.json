@@ -1,0 +1,73 @@
+{
+  "description": "Limits are the max_* policies. enforce(name, value) passes while value <= limit and returns limit - value; above the limit it raises budget.exceeded; an unknown limit fails closed.",
+  "policies": {
+    "max_agent_steps": 10,
+    "max_attempts": 2,
+    "max_tool_calls": 0,
+    "require_sensitive_write_approval": true
+  },
+  "limits": {
+    "max_agent_steps": 10,
+    "max_attempts": 2,
+    "max_tool_calls": 0
+  },
+  "checks": [
+    {
+      "name": "max_agent_steps",
+      "value": 0,
+      "remaining": 10
+    },
+    {
+      "name": "max_agent_steps",
+      "value": 10,
+      "remaining": 0
+    },
+    {
+      "name": "max_agent_steps",
+      "value": 11,
+      "error": "budget.exceeded"
+    },
+    {
+      "name": "max_attempts",
+      "value": 2,
+      "remaining": 0
+    },
+    {
+      "name": "max_attempts",
+      "value": 3,
+      "error": "budget.exceeded"
+    },
+    {
+      "name": "max_tool_calls",
+      "value": 0,
+      "remaining": 0
+    },
+    {
+      "name": "max_tool_calls",
+      "value": 1,
+      "error": "budget.exceeded"
+    },
+    {
+      "name": "max_unknown",
+      "value": 1,
+      "error": "validation.invalid_input"
+    }
+  ],
+  "invalid_policies": [
+    {
+      "max_agent_steps": -1
+    },
+    {
+      "max_agent_steps": "ten"
+    },
+    {
+      "max_agent_steps": 1.5
+    },
+    {
+      "max_custom": true
+    },
+    {
+      "max_attempts": 0
+    }
+  ]
+}

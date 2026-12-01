@@ -1,0 +1,7 @@
+{
+  "description": "K01 needs contracts.core ^0.1.0 but C01 provides 0.2.0.",
+  "ok": false,
+  "error_kinds": [
+    "incompatible_version"
+  ]
+}

@@ -1,0 +1,12 @@
+id: support-demo
+version: 0.1.0
+modules:
+- id: C01
+  version: 0.1.0
+- id: S01
+  version: 0.1.0
+- id: S02
+  version: 0.1.0
+policies: {}
+credentials: {}
+environment: development

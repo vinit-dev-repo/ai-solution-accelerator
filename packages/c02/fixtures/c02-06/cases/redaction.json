@@ -1,0 +1,119 @@
+{
+  "description": "redact(input, schema) must equal expected. The values under 'input' are fake. Rules: schema annotation (x-secret, writeOnly, SecretRef), secret:// type, key name, value shape.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "signing": {
+        "type": "string",
+        "x-secret": true
+      },
+      "pin": {
+        "type": "integer",
+        "writeOnly": true
+      },
+      "vault": {
+        "$ref": "https://accelerator.example/contracts/v0/common.schema.json#/$defs/SecretRef"
+      },
+      "group": {
+        "type": "object",
+        "x-secret": true
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "x-secret": true
+        }
+      }
+    }
+  },
+  "input": {
+    "endpoint": "https://example.test/api",
+    "signing": "annotated-plain-value",
+    "pin": 1234,
+    "vault": "secret://demo/vault",
+    "group": {
+      "a": "inside-annotated-object",
+      "n": 5
+    },
+    "items": [
+      "first-item",
+      "second-item"
+    ],
+    "elsewhere": "secret://demo/other",
+    "db_password": "hunter2-fake",
+    "apiKey": "fake-key-value",
+    "client-secret": "fake-client-secret",
+    "auth": {
+      "token": "fake-token-value",
+      "user": "svc"
+    },
+    "max_tokens": 100,
+    "token": 5,
+    "header": "Bearer abcdefghijklmnopqrstuvwxyz012345",
+    "empty_password": "",
+    "enabled": true,
+    "nothing": null
+  },
+  "expected": {
+    "endpoint": "https://example.test/api",
+    "signing": "***",
+    "pin": "***",
+    "vault": "secret://***",
+    "group": {
+      "a": "***",
+      "n": "***"
+    },
+    "items": [
+      "***",
+      "***"
+    ],
+    "elsewhere": "secret://***",
+    "db_password": "***",
+    "apiKey": "***",
+    "client-secret": "***",
+    "auth": {
+      "token": "***",
+      "user": "svc"
+    },
+    "max_tokens": 100,
+    "token": 5,
+    "header": "***",
+    "empty_password": "",
+    "enabled": true,
+    "nothing": null
+  },
+  "plaintext_paths": [
+    [
+      "apiKey"
+    ],
+    [
+      "auth",
+      "token"
+    ],
+    [
+      "client-secret"
+    ],
+    [
+      "db_password"
+    ],
+    [
+      "group",
+      "a"
+    ],
+    [
+      "header"
+    ],
+    [
+      "items",
+      0
+    ],
+    [
+      "items",
+      1
+    ],
+    [
+      "signing"
+    ]
+  ]
+}

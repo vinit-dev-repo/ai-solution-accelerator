@@ -1,0 +1,12 @@
+{
+  "description": "Every unconditional baseline provider is present and enabled; no llm.gateway, so ai.guardrails is not required.",
+  "ok": true,
+  "baseline": [
+    "contracts.core",
+    "identity.authn",
+    "authz.policy",
+    "audit.sink",
+    "telemetry.core",
+    "governance.devsecops"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "description": "Static provider selection. 'providers' is the providers member of the K01 manifest; each case is the K01 entry of a solution and the outcome.",
+  "providers": {
+    "default": {
+      "capabilities": [
+        "ingest",
+        "ocr",
+        "streaming"
+      ]
+    },
+    "mock": {
+      "entrypoint": "c02_testmods:create_mock",
+      "capabilities": {
+        "ingest": true,
+        "ocr": false
+      }
+    },
+    "bare": {
+      "entrypoint": "c02_testmods:create_mock"
+    }
+  },
+  "cases": [
+    {
+      "name": "no provider named: default",
+      "entry": {},
+      "provider": "default",
+      "entrypoint": "c02_testmods:create"
+    },
+    {
+      "name": "default supports the flags",
+      "entry": {
+        "capabilities": [
+          "ingest",
+          "ocr"
+        ]
+      },
+      "provider": "default",
+      "entrypoint": "c02_testmods:create"
+    },
+    {
+      "name": "mock selected",
+      "entry": {
+        "provider": "mock",
+        "capabilities": [
+          "ingest"
+        ]
+      },
+      "provider": "mock",
+      "entrypoint": "c02_testmods:create_mock"
+    },
+    {
+      "name": "flag set to false is unsupported",
+      "entry": {
+        "provider": "mock",
+        "capabilities": [
+          "ocr"
+        ]
+      },
+      "problem": "capability_unsupported"
+    },
+    {
+      "name": "flag never declared is unsupported",
+      "entry": {
+        "provider": "mock",
+        "capabilities": [
+          "ingest",
+          "streaming"
+        ]
+      },
+      "problem": "capability_unsupported"
+    },
+    {
+      "name": "provider without flags supports none",
+      "entry": {
+        "provider": "bare",
+        "capabilities": [
+          "ingest"
+        ]
+      },
+      "problem": "capability_unsupported"
+    },
+    {
+      "name": "provider without flags, none requested",
+      "entry": {
+        "provider": "bare"
+      },
+      "provider": "bare",
+      "entrypoint": "c02_testmods:create_mock"
+    },
+    {
+      "name": "unknown provider",
+      "entry": {
+        "provider": "azure"
+      },
+      "problem": "provider_unknown"
+    }
+  ]
+}

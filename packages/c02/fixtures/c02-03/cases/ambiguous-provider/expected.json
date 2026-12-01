@@ -1,0 +1,7 @@
+{
+  "description": "Two unlisted modules could provide storage.blob; the solution must pick one.",
+  "ok": false,
+  "error_kinds": [
+    "ambiguous_provider"
+  ]
+}

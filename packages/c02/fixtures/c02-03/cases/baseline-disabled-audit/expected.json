@@ -1,0 +1,11 @@
+{
+  "description": "C09 (audit.sink) is in the solution but disabled by policy: still a baseline failure.",
+  "ok": false,
+  "error_kinds": [
+    "baseline_missing"
+  ],
+  "messages": [
+    "audit.sink",
+    "disabled"
+  ]
+}

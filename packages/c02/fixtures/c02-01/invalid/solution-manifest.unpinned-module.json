@@ -1,0 +1,16 @@
+{
+  "schema": "solution-manifest",
+  "description": "Every module must be pinned to an exact version.",
+  "data": {
+    "id": "support-demo",
+    "version": "0.1.0",
+    "modules": [
+      {
+        "id": "C01"
+      }
+    ],
+    "policies": {},
+    "credentials": {},
+    "environment": "development"
+  }
+}
