@@ -25,29 +25,41 @@ start if it is not.
 ## How one question is answered
 
 The first complete solution is a knowledge assistant: staff upload documents and ask
-questions about them. This is one question, end to end.
+questions about them. This is the path of one question.
 
-![One question, answered end to end](packages/b03/docs/b03-ask-sequence.svg)
+![From a question to an answer you can check](docs/workflow-answer.svg)
 
-The assistant checks permission first, then the conversation service asks the agent, which
-retrieves the most relevant passages for that project only and has the model answer from them.
-
-## How the modules fit together
-
-![The knowledge assistant: who calls it, what it wires, where data lives](packages/b03/docs/b03-overview.svg)
+Follow the numbers. The answer is built only from passages found in that project's own
+documents, and every citation is checked before the answer is shown. The note lists the three
+places where the flow stops on purpose. The same path, call by call, is on the
+[B03 page](packages/b03/README.md).
 
 ## How a solution is assembled
 
-A solution is a short manifest that lists modules. The assembly runtime plans everything
-before it builds anything, so a mistake is reported at start-up, not in front of a user.
+A solution is a short manifest that lists modules. The framework plans everything before it
+builds anything, so a mistake is reported at start-up and never in front of a user.
 
-![Assembly: who calls it, what it checks, what it builds](packages/c02/docs/c02-overview.svg)
+![From a short manifest to a running assistant](docs/workflow-assemble.svg)
+
+The red box is the refusal path: if a required safety module is missing, or a module needs
+something that nothing provides, the assistant does not start. The details are on the
+[C02 page](packages/c02/README.md).
+
+## One assistant, three ways to run it
+
+![One assistant, three ways to run it](docs/workflow-run-paths.svg)
+
+Each panel is the same assistant. Amber marks what changed from the panel before it: first
+the models, then the storage. Nothing in the code changes between them.
 
 ## Module catalogue
 
 12 modules are built and 14 are minimal stand-ins ("stubs") behind the real
-interface, enough to run the first solution end to end. Each link opens the module's own page,
-with its diagrams and result codes.
+interface, enough to run the first solution end to end.
+
+![The 26 modules of the first working slice](docs/workflow-module-map.svg)
+
+Each link below opens the module's own page, with its diagrams and result codes.
 
 | Module | What it is | State | Source here |
 |---|---|---|---|
@@ -111,6 +123,7 @@ same thing.
 | `packages/c02/` | Full source: the assembly runtime and the baseline rule |
 | `packages/c04/` | Full source: authorization and data boundaries |
 | `packages/k03/` | Full source: vector search on pgvector and in memory |
+| `docs/` | The four workflow diagrams on this page, with their source scripts |
 | `tools/diagrams/` | The renderer that draws every diagram from a source script |
 
 Module pages mention examples and tests that live in the private repository for the modules
