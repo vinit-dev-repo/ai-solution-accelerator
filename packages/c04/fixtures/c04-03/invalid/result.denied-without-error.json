@@ -1,0 +1,8 @@
+{
+  "schema": "result",
+  "description": "A denial is a failed result and must carry its error.",
+  "data": {
+    "status": "failed",
+    "trace_id": "trace-0004"
+  }
+}

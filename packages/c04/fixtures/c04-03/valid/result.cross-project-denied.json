@@ -1,0 +1,13 @@
+{
+  "schema": "result",
+  "description": "A cross-project write is denied with auth.forbidden; the reason does not name the other project.",
+  "data": {
+    "status": "failed",
+    "trace_id": "trace-0002",
+    "error": {
+      "code": "auth.forbidden",
+      "message": "the resource is outside the caller's project",
+      "retryable": false
+    }
+  }
+}

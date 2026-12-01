@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "accel-c04"
+version = "0.1.0"
+description = "C04: authz.policy (B03 walking skeleton)."
+requires-python = ">=3.15"
+dependencies = [
+    "accel-contracts",
+    "accel-c03",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests/support"]
+# Every contract test must name the backlog task it verifies (E02).
+addopts = "--require-task-marker"

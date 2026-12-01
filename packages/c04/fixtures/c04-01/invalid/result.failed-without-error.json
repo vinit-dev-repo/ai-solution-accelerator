@@ -1,0 +1,8 @@
+{
+  "schema": "result",
+  "description": "A failed Result must carry an error.",
+  "data": {
+    "status": "failed",
+    "trace_id": "trace-0001"
+  }
+}

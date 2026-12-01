@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "C04Config",
+  "description": "C04 has no settings in the skeleton. The permission matrix is code-level data, validated at start.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}

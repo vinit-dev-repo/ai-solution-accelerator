@@ -1,0 +1,15 @@
+{
+  "schema": "result",
+  "description": "An allowed read returns the PolicyDecision as data.",
+  "data": {
+    "status": "success",
+    "trace_id": "trace-0001",
+    "data": {
+      "allowed": true,
+      "action": "document.read",
+      "resource_type": "document",
+      "project_id": "acme",
+      "required_scope": "knowledge:read"
+    }
+  }
+}

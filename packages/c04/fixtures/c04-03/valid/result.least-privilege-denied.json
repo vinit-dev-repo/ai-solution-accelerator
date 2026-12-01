@@ -1,0 +1,13 @@
+{
+  "schema": "result",
+  "description": "A read-only context asking to ingest is denied with auth.forbidden.",
+  "data": {
+    "status": "failed",
+    "trace_id": "trace-0003",
+    "error": {
+      "code": "auth.forbidden",
+      "message": "the scope knowledge:write is required for document.ingest",
+      "retryable": false
+    }
+  }
+}
