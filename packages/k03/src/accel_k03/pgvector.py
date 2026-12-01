@@ -26,14 +26,18 @@ from psycopg import sql
 
 from .core import BackendConflict, CHUNK_FIELDS
 
+# The schema name is used inside SQL, so only plain lower-case names pass. The check runs before any database access.
 SCHEMA_PATTERN = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 
 
 def _vector_literal(vector: list[float]) -> str:
+    """A vector as pgvector text, such as ``[0.1,0.2]``. ``repr`` keeps every digit of each float."""
     return "[" + ",".join(repr(float(x)) for x in vector) + "]"
 
 
 class PgBackend:
+    """The ``Backend`` for the default provider: tables in one schema, reached through the C06 connection pool."""
+
     def __init__(self, pool_getter: Callable[[], Any], schema: str, dimension: int) -> None:
         if not SCHEMA_PATTERN.match(schema):
             raise ContractError("validation.invalid_input", "schema must be a lower-case SQL identifier")
@@ -46,6 +50,7 @@ class PgBackend:
     # --- connections ---------------------------------------------------------
 
     def _pool(self) -> Any:
+        """The connection pool from C06. ``dependency.unavailable`` when no SQL store is bound."""
         pool = self._pool_getter()
         if pool is None:
             raise ContractError("dependency.unavailable", "persistence.sql is not bound to K03")
@@ -53,8 +58,14 @@ class PgBackend:
 
     @contextmanager
     def _tx(self) -> Iterator[Any]:
+        """A connection inside one transaction, with the schema on the search path.
+
+        The transaction commits on success and rolls back on error.
+        """
         with self._pool().connection() as conn:
             with conn.transaction():
+                # SET LOCAL lasts only until this transaction ends. The schema is not left set
+                # on a pooled connection.
                 conn.execute(sql.SQL("SET LOCAL search_path TO {}, public").format(sql.Identifier(self._schema)))
                 yield conn
 
@@ -62,6 +73,7 @@ class PgBackend:
         """Create the schema and tables once; check the stored dimension. Idempotent."""
         if self._ready:
             return
+        # Two threads can both see "not ready"; the lock lets only one of them run the setup.
         with self._lock:
             if self._ready:
                 return
@@ -98,6 +110,7 @@ class PgBackend:
                                      f" embedding vector({int(self._dimension)}) NOT NULL,"
                                      " PRIMARY KEY (project_id, chunk_id))")
                         conn.execute("INSERT INTO k03_migrations (version, name) VALUES (1, 'k03_tables')")
+                    # The vector column has a fixed size, so a stored dimension that differs from the config is refused.
                     row = conn.execute("SELECT dimension FROM k03_index WHERE id = 1").fetchone()
                     if row is not None and row[0] != self._dimension:
                         raise BackendConflict(
@@ -107,6 +120,7 @@ class PgBackend:
     # --- Backend ---------------------------------------------------------------
 
     def index_model(self, ctx) -> dict | None:
+        """The model stored in the index row, or None when the index is empty."""
         self._ensure()
         with self._tx() as conn:
             row = conn.execute("SELECT model_name, model_version, dimension FROM k03_index WHERE id = 1").fetchone()
@@ -115,19 +129,23 @@ class PgBackend:
         return {"name": row[0], "version": row[1], "dimension": row[2]}
 
     def upsert(self, ctx, project_id, chunks, vectors, model) -> int:
+        """Write the chunks in one transaction. Returns the number of chunks written."""
         self._ensure()
         document_id = chunks[0]["document_id"]
         version = chunks[0]["version"]
         with self._tx() as conn:
             row = conn.execute("SELECT model_name, model_version FROM k03_index WHERE id = 1").fetchone()
+            # The first write records the model. Later writes must use the same one.
             if row is None:
                 conn.execute("INSERT INTO k03_index (id, dimension, model_name, model_version) VALUES (1, %s, %s, %s)",
                              (model["dimension"], model["name"], model["version"]))
+            # Vectors from a different model would make the index inconsistent, so the write is refused.
             elif tuple(row) != (model["name"], model["version"]):
                 raise BackendConflict("the index holds embeddings from another model; reindex first")
             # One live version per document: rows of other versions go in the same transaction.
             conn.execute("DELETE FROM k03_chunks WHERE project_id = %s AND document_id = %s AND version <> %s",
                          (project_id, document_id, version))
+            # The upsert on (project, chunk id) means a retried ingest replaces its rows instead of duplicating them.
             for chunk, vector in zip(chunks, vectors):
                 conn.execute(
                     "INSERT INTO k03_chunks (project_id, chunk_id, document_id, version, locator, heading, title,"
@@ -145,6 +163,7 @@ class PgBackend:
         return len(chunks)
 
     def delete(self, ctx, project_id, document_id, version) -> int:
+        """Delete the rows of one document in one project, or of one version. Returns the rows removed."""
         self._ensure()
         with self._tx() as conn:
             if version is None:
@@ -157,10 +176,12 @@ class PgBackend:
             return cursor.rowcount
 
     def search(self, ctx, project_id, vector, top_k, min_score) -> list[tuple[dict, float]]:
+        """Run one ranked query. The project and model filters are in the same statement as the ORDER BY."""
         self._ensure()
         literal = _vector_literal(vector)
         with self._tx() as conn:
             index = conn.execute("SELECT model_name, model_version FROM k03_index WHERE id = 1").fetchone()
+            # An empty index has nothing to rank.
             if index is None:
                 return []
             rows = conn.execute(
