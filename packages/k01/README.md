@@ -113,8 +113,13 @@ Storage and job-queue failures are passed through with their own codes.
   tombstone, the document stays deleted and the result is `uncertain` with the reason. The file is
   listed on the record (`pending_source_removals`) and the removal is tried again on the next delete
   or upload of that document, until C07 confirms it is gone. A second delete then returns `success`.
-  The record never goes back to `ready` for a missing source. There is no background retry yet: that
-  needs a job queue with retries, and C08 is a stub.
+  The record never goes back to `ready` for a missing source. The same holds for the listener
+  notice: the tombstone carries `pending_deleted_notice` until every listener has confirmed, a
+  repeated delete sends the notice again, and it returns `success` only when no file and no notice
+  is owed. An upload after a missed notice sends it before announcing the new version. The notice
+  goes to all listeners again, so `on_deleted` must be safe to repeat. There is no background
+  retry yet: that needs a job queue with retries, and C08 is a stub. Until someone deletes or
+  uploads the document again, a listener that missed the notice still holds the old content.
 - **Locators** (`parsing.py`): text paragraphs are `p<n>`; in Markdown and HTML, text before the
   first heading is `p<n>`, level-1 headings are `s<a>` and deeper headings `s<a>.<b>`. Locators
   depend only on structure, so appending content does not renumber earlier sections.
