@@ -23,7 +23,7 @@ The numbers follow one reply. A01 asks the hook to check each request before the
 
 ![UML sequence of the A07 citation check|700](docs/a07-citation-sequence.svg)
 
-Solid arrows are calls and dashed arrows are replies, in the order `Guardrails.check_response` runs them. A reply that is denied makes A01 return `policy.blocked`; the reason itself is not passed on (see Result codes).
+Solid arrows are calls and dashed arrows are replies, in the order `Guardrails.check_response` runs them. A reply that is denied makes A01 return `policy.blocked`, with the reason carried as `cause_code` (see Result codes).
 
 ## Try it on its own
 
@@ -53,7 +53,7 @@ A07 returns a decision, not a C01 Result. Its codes are the reason on a denial, 
 | Code | When |
 |---|---|
 | `citation_invalid` (reason) | a `[n]` marker is 0, negative, or larger than the number of evidence ids; or `evidence_ids` is not a list; or `text` is not a string (when both keys are present) |
-| `policy.blocked` (A01 result) | A01 turns any denial into this code with the message `response blocked by policy` or `request blocked by policy`; the `citation_invalid` reason is not passed on |
+| `policy.blocked` (A01 result) | A01 turns any denial into this code with the message `response blocked by policy` or `request blocked by policy`; the reason is carried as `cause_code` (for example `citation_invalid`), since it is a plain code |
 
 ## What it does
 

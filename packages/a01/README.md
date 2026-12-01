@@ -74,7 +74,7 @@ Every call returns a C01 Result. A caller should handle these codes:
 | Code | When |
 |---|---|
 | `validation.invalid_input` | the context is not valid, a message or `max_output_tokens` is malformed, the last message is not from the user, `purpose` is missing, `evidence_ids` is not a list of strings, a budget currency is not USD, or `embedding_provider` is not `voyage`, `openai` or `none` |
-| `policy.blocked` | no policy hook is bound or it does not implement the hook, the hook refuses the request or the reply, or the provider declined the request (`refusal`) |
+| `policy.blocked` | no policy hook is bound or it does not implement the hook, the hook refuses the request or the reply, or the provider declined the request (`refusal`). When the hook gives a plain code as its reason (for example `citation_invalid`), it is returned as `cause_code`; free-text reasons are dropped, and the message stays `request blocked by policy` or `response blocked by policy` |
 | `budget.exceeded` | `max_steps` is below 1, the estimated or actual tokens exceed `max_tokens`, or the estimated cost exceeds `max_cost` |
 | `timeout.deadline_exceeded` | the context deadline had already passed, or the provider call timed out |
 | `rate_limit.exceeded` | the provider's rate limit was reached |

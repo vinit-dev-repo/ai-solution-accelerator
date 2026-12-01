@@ -37,10 +37,13 @@ earlier messages in memory (3), stores the turn (4) and records the audit entry 
 
 ![UML sequence of one successful send in M01|700](docs/m01-send-sequence.svg)
 
-Solid arrows are calls and dashed arrows are replies, in the order `service.py` runs them. The question
-is stored before the agent is asked, so a failed agent reply still leaves the question in memory, but no
-answer is stored. The answer is then stored twice: as a turn, and in memory with the ids of the documents
-it cited, so that deleting one of those documents removes the turn from memory.
+Solid arrows are calls and dashed arrows are replies, in the order `service.py` runs them. The agent is asked
+first, with the question and the history. Only after it replies is the turn stored, and only after that are
+the question and the answer written to memory. So a failed agent reply, or a failed turn store, leaves memory
+unchanged. The answer is stored twice: as a turn, and in memory with the ids of the documents it cited, so
+that deleting one of those documents removes the turn from memory. If the question cannot be written to
+memory after the turn is stored, the send still succeeds with a warning, and the answer is not written to
+memory alone.
 
 ## Try it on its own
 
@@ -75,9 +78,9 @@ The service returns C01 Results. A failure from the agent or from memory is pass
 | Code | When |
 |---|---|
 | `validation.invalid_input` | the conversation id does not match the id rule; the text is not a string, is blank, is over `max_message_chars`, or has control characters; `forget_document` gets no document id |
-| `internal.error` | the agent returns success but its data has no `text` string or no `citations` list (the question stays stored; the audit entry records `error`) |
+| `internal.error` | the agent returns success but its data has no `text` string or no `citations` list (nothing is stored; the audit entry records `error`) |
 | `auth.forbidden` | a route's C04 check denies the action (routes only) |
-| any code from A04 or A05 | returned unchanged, for example a failed agent reply or a failed memory read or append |
+| any code from A04 or A05 | returned unchanged, for example a failed agent reply, a failed memory read, or a failed turn store. A failed memory write after the turn is stored is a success with a warning, not an error |
 
 At start-up, `create` raises `dependency.unavailable` if `api.http` is bound without `authz.policy`, and a
 `ValueError` if `agent.runtime` or `memory.conversation` is not bound. These are start-up errors, not Results.

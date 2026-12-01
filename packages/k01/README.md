@@ -106,9 +106,12 @@ Storage and job-queue failures are passed through with their own codes.
   A document that was deleted and is uploaded again gets a new version.
 - **Version replacement**: a new hash creates the next version. The old version's listeners get
   `on_deleted` before the new version's `on_ready`.
-- **Delete**: tombstones the document (state `deleted`, `tombstoned_at`), removes the stored
-  source from C07, removes the parsed version, then calls `on_deleted(version=None)` before
-  returning. Deleting again is idempotent.
+- **Delete**: tombstones the document first (state `deleted`, `tombstoned_at`, no source), then
+  removes the stored source from C07 and the parsed version, then calls `on_deleted(version=None)`
+  before returning. Deleting again is idempotent. If the tombstone cannot be saved, nothing has been
+  removed and the document is unchanged (`ready`). If the source cannot be removed after the
+  tombstone, the document stays deleted and the result is `uncertain` with the reason; the stored
+  file may need cleanup, and the record never goes back to `ready` for a missing source.
 - **Locators** (`parsing.py`): text paragraphs are `p<n>`; in Markdown and HTML, text before the
   first heading is `p<n>`, level-1 headings are `s<a>` and deeper headings `s<a>.<b>`. Locators
   depend only on structure, so appending content does not renumber earlier sections.
